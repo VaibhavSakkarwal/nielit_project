@@ -3,8 +3,8 @@ One importer used by BOTH the Upload page and `manage.py import_students`.
 Cleans Excel values so the database and the dashboard filters agree.
 
 Claimable amount / course category are computed here (bulk_create skips save()),
-using the same model methods: trained = 30% of fee, certified = 70%
-(A/O level: 100% on certification). Quarters are calendar quarters.
+using the same model methods: trained = 70% of fee, certified = 30%
+(A/O level: 100% on certification). Quarters are financial-year quarters (Q1 = Apr-Jun).
 """
 import re
 from collections import Counter
@@ -143,9 +143,9 @@ def import_workbook(ws, session="", dry_run=False):
         if certified and not c_date:
             result.warnings["certified but no certified_date (quarter filters skip them)"] += 1
         if t_date and c_date and c_date < t_date:
-            result.warnings["certified_date is before trained_date (30%/70% land in the wrong quarters)"] += 1
+            result.warnings["certified_date is before trained_date (70%/30% land in the wrong quarters)"] += 1
         if certified and not trained:
-            result.warnings["certified but not trained (only the 70% share is claimable)"] += 1
+            result.warnings["certified but not trained (only the 30% share is claimable)"] += 1
 
         # Session must be MON-YYYY (upper case) to match the dashboard / overview filters
         row_session = (session or clean(r.get("session")) or "").strip().upper() or None

@@ -68,7 +68,7 @@ class StudentDataForm(forms.ModelForm):
         cleaned = super().clean()
         trained_date = cleaned.get("trained_date")
         certified_date = cleaned.get("certified_date")
-        # Certification before training would put the 30% / 70% in the wrong quarters.
+        # Certification before training would put the 70% / 30% in the wrong quarters.
         if trained_date and certified_date and certified_date < trained_date:
             self.add_error(
                 "certified_date", "Certified date cannot be before trained date."

@@ -2,8 +2,8 @@
 Views for the NIELIT student portal.
 Filtering lives in portal/filters.py, Excel import in portal/importer.py.
 
-Quarters are calendar quarters: Q1 Jan-Mar, Q2 Apr-Jun, Q3 Jul-Sep, Q4 Oct-Dec.
-Claimable amount: trained = 30% of fee, certified = 70% (A/O level: 100% on certification).
+Quarters are financial-year quarters: Q1 Apr-Jun, Q2 Jul-Sep, Q3 Oct-Dec, Q4 Jan-Mar.
+Claimable amount: trained = 70% of fee, certified = 30% (A/O level: 100% on certification).
 """
 
 import json
@@ -27,7 +27,7 @@ from openpyxl.worksheet.datavalidation import DataValidation
 from .filters import apply_filters
 from .forms import ExcelUploadForm, StudentDataForm
 from .importer import import_workbook
-from .models import Dlc, NsqfElectronics, NsqfIT, studentdata
+from .models import Dlc, NsqfElectronics, NsqfIT, fy_quarter, studentdata
 
 MONTH_MAP = {
     m: i
@@ -143,13 +143,13 @@ def format_session_date(value):
 
 
 def quarter_from_date(date_str):
-    """'JAN-2024' -> ('Q1', '2024') using calendar quarters."""
+    """'JAN-2024' -> ('Q4', '2024') using financial-year quarters."""
     if not date_str:
         return None, None
     try:
         month_str, year_str = date_str.upper().split("-")[:2]
         month = MONTH_MAP.get(month_str)
-        return (f"Q{(month - 1) // 3 + 1}" if month else None), year_str
+        return (fy_quarter(month) if month else None), year_str
     except Exception:
         return None, None
 
@@ -659,7 +659,7 @@ def update_student(request, student_id):
                     setattr(student, date_field, None)
                 setattr(student, field, new_val)
 
-        # Certification can't come before training: it would put the 30% / 70%
+        # Certification can't come before training: it would put the 70% / 30%
         # in the wrong quarters.
         if (
             student.trained_date

@@ -2,7 +2,8 @@
 Dashboard filters (replaces apply_filters in views.py).
 
 Rules:
-- Quarters are calendar quarters: Q1 Jan-Mar, Q2 Apr-Jun, Q3 Jul-Sep, Q4 Oct-Dec.
+- Quarters are financial-year quarters: Q1 Apr-Jun, Q2 Jul-Sep, Q3 Oct-Dec, Q4 Jan-Mar.
+  The year filter is the date's calendar year (Feb 2025 = Q4, year 2025).
 - Year + Quarter are checked on the SAME date (old code mixed month of one date
   with year of another date).
 - Trained = Yes + period  -> trained_date must fall in the period.
@@ -15,7 +16,7 @@ from django.db.models import Q
 
 from .models import studentdata
 
-QUARTER_MONTHS = {"Q1": [1, 2, 3], "Q2": [4, 5, 6], "Q3": [7, 8, 9], "Q4": [10, 11, 12]}
+QUARTER_MONTHS = {"Q1": [4, 5, 6], "Q2": [7, 8, 9], "Q3": [10, 11, 12], "Q4": [1, 2, 3]}
 
 SORTABLE_FIELDS = {
     "roll_number", "batch_code", "name", "course_name", "father_name", "mother_name",
