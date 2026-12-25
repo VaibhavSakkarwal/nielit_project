@@ -6,8 +6,13 @@ from django.db import models
 DLC_KEYWORDS = ["ccc", "bcc", "ccc+"]
 
 # Share of the fee claimable at each milestone (non A/O-level courses)
-TRAINED_SHARE = Decimal("30")
-CERTIFIED_SHARE = Decimal("70")
+TRAINED_SHARE = Decimal("70")
+CERTIFIED_SHARE = Decimal("30")
+
+
+def fy_quarter(month):
+    """Indian financial-year quarter for a month number (Apr = Q1 ... Mar = Q4)."""
+    return f"Q{(month - 4) % 12 // 3 + 1}"
 
 
 def get_course_category(course_name, course_hour):
@@ -145,7 +150,7 @@ class studentdata(models.Model):
     def calculate_claimable_amount(self):
         """Total claimable so far.
         A/O level: 100% of fee once certified.
-        Others: 30% once trained + 70% once certified."""
+        Others: 70% once trained + 30% once certified."""
         fee = Decimal(str(self.fee or 0))
         if self.is_ao_level():
             return fee if self.certified else Decimal(0)
@@ -157,22 +162,23 @@ class studentdata(models.Model):
         return amount
 
     def get_quarter_from_date(self, date_val):
-        """Calendar quarter of a date: Q1 JAN-MAR, Q2 APR-JUN, Q3 JUL-SEP, Q4 OCT-DEC"""
+        """Financial-year quarter of a date: Q1 APR-JUN, Q2 JUL-SEP, Q3 OCT-DEC, Q4 JAN-MAR.
+        The year used alongside it is still the date's calendar year."""
         if not date_val or not hasattr(date_val, "month"):
             return None
-        return f"Q{(date_val.month - 1) // 3 + 1}"
+        return fy_quarter(date_val.month)
 
     def _event_in_quarter(self, flag, date_val, quarter, year=None):
         if not flag or not date_val:
             return False
-        if quarter and self.get_quarter_from_date(date_val) != quarter:   # was: != quarter
+        if quarter and self.get_quarter_from_date(date_val) != quarter:
             return False
         return year is None or date_val.year == int(year)
 
     def get_claimable_amount_for_quarter(self, selected_quarter, year=None):
         """Amount claimable in the selected quarter (and calendar year, if given).
         A/O level: 100% if certified in that quarter.
-        Others: 30% if trained in that quarter + 70% if certified in that quarter
+        Others: 70% if trained in that quarter + 30% if certified in that quarter
         (both in the same quarter = 100%)."""
         fee = Decimal(str(self.fee or 0))
         if not fee:

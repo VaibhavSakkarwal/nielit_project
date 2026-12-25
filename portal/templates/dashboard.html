@@ -502,14 +502,14 @@
     let sortField = null;
     let sortAsc = true;
 
-    // ─── Quarter helpers (calendar quarters) ──────────────────────────────────
-    // Q1 Jan-Mar, Q2 Apr-Jun, Q3 Jul-Sep, Q4 Oct-Dec  (must match filters.py / models.py)
+    // ─── Quarter helpers (financial-year quarters) ─────────────────────────────
+    // Q1 Apr-Jun, Q2 Jul-Sep, Q3 Oct-Dec, Q4 Jan-Mar  (must match filters.py / models.py)
 
     const QUARTER_MONTHS = {
-        Q1: [1, 2, 3],
-        Q2: [4, 5, 6],
-        Q3: [7, 8, 9],
-        Q4: [10, 11, 12],
+        Q1: [4, 5, 6],
+        Q2: [7, 8, 9],
+        Q3: [10, 11, 12],
+        Q4: [1, 2, 3],
     };
 
     // dateStr is "YYYY-MM-DD". months/year are optional (null/"" = no restriction).
